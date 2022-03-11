@@ -108,10 +108,6 @@ Una solución mucho más elegante sería colocar la funcionalidad que falta dent
 
 - Bridge, State, Strategy (y, hasta cierto punto, Adapter) tienen estructuras muy similares. De hecho, todos estos patrones se basan en la composición, que consiste en delegar trabajo a otros objetos. Sin embargo, todos ellos solucionan problemas diferentes. Un patrón no es simplemente una receta para estructurar tu código de una forma específica. También puede comunicar a otros desarrolladores el problema que resuelve.
 
----
-[Ver más sobre Patrones de Diseño](https://github.com/FernandoCalmet/Design-Patterns/wiki)
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/T6T41JKMI)
-
 <!--- reference style links --->
 [github-shield]: https://img.shields.io/badge/-@fernandocalmet-%23181717?style=flat-square&logo=github
 [github-url]: https://github.com/fernandocalmet
