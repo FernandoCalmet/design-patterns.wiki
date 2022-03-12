@@ -5,7 +5,7 @@
 
 En medio entre el dominio y las capas de mapeo de datos utilizando una interfaz similar a una colección para acceder a los objetos del dominio.
 
-Para una descripción completa ver P de EAA página 322.
+Para una descripción completa ver P de [EAA](https://martinfowler.com/books/eaa.html) página 322.
 
 ![imagen01](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/repository/img01.gif)
 
