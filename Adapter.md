@@ -11,7 +11,7 @@ También llamado: Adaptador, Envoltorio, Wrapper
 
 Adapter es un patrón de diseño estructural que permite la colaboración entre objetos con interfaces incompatibles.
 
-![imagen01](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/adapter/img01.png)
+![imagen01](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/adapter/01.png)
 
 ## Problema
 
@@ -19,7 +19,7 @@ Imagina que estás creando una aplicación de monitoreo del mercado de valores. 
 
 En cierto momento, decides mejorar la aplicación integrando una inteligente biblioteca de análisis de una tercera persona. Pero hay una trampa: la biblioteca de análisis solo funciona con datos en formato JSON.
 
-![imagen02](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/adapter/img02.png)
+![imagen02](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/adapter/02.png)
 
 Podrías cambiar la biblioteca para que funcione con XML. Sin embargo, esto podría descomponer parte del código existente que depende de la biblioteca. Y, lo que es peor, podrías no tener siquiera acceso al código fuente de la biblioteca, lo que hace imposible esta solución.
 
@@ -37,7 +37,7 @@ Los adaptadores no solo convierten datos a varios formatos, sino que también ay
   
 En ocasiones se puede incluso crear un adaptador de dos direcciones que pueda convertir las llamadas en ambos sentidos.
 
-![imagen03](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/adapter/img03.png)
+![imagen03](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/adapter/03.png)
 
 ## Estructura
 
@@ -45,19 +45,19 @@ En ocasiones se puede incluso crear un adaptador de dos direcciones que pueda co
 
 Esta implementación utiliza el principio de composición de objetos: el adaptador implementa la interfaz de un objeto y envuelve el otro. Puede implementarse en todos los lenguajes de programación populares.
 
-![imagen04](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/adapter/img04.png)
+![imagen04](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/adapter/04.png)
 
 ### Clase adaptadora
 
 Esta implementación utiliza la herencia, porque la clase adaptadora hereda interfaces de ambos objetos al mismo tiempo. Ten en cuenta que esta opción sólo puede implementarse en lenguajes de programación que soporten la herencia múltiple, como C++.
 
-![imagen05](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/adapter/img05.png)
+![imagen05](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/adapter/05.png)
 
 ## Pseudocódigo
 
 Este ejemplo del patrón **Adapter** se basa en el clásico conflicto entre piezas cuadradas y agujeros redondos.
 
-![imagen06](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/adapter/img06.png)
+![imagen06](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/adapter/06.png)
 
 El patrón Adapter finge ser una pieza redonda con un radio igual a la mitad del diámetro del cuadrado (en otras palabras, el radio del círculo más pequeño en el que quepa la pieza cuadrada).
 
