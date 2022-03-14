@@ -11,13 +11,15 @@ También llamado: Adaptador, Envoltorio, Wrapper
 
 Adapter es un patrón de diseño estructural que permite la colaboración entre objetos con interfaces incompatibles.
 
+![imagen01](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/adapter/img01.png)
+
 ## Problema
 
 Imagina que estás creando una aplicación de monitoreo del mercado de valores. La aplicación descarga la información de bolsa desde varias fuentes en formato XML para presentarla al usuario con bonitos gráficos y diagramas.
 
 En cierto momento, decides mejorar la aplicación integrando una inteligente biblioteca de análisis de una tercera persona. Pero hay una trampa: la biblioteca de análisis solo funciona con datos en formato JSON.
 
-![imagen01](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/adapter/img01.png)
+![imagen02](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/adapter/img02.png)
 
 Podrías cambiar la biblioteca para que funcione con XML. Sin embargo, esto podría descomponer parte del código existente que depende de la biblioteca. Y, lo que es peor, podrías no tener siquiera acceso al código fuente de la biblioteca, lo que hace imposible esta solución.
 
@@ -35,7 +37,7 @@ Los adaptadores no solo convierten datos a varios formatos, sino que también ay
   
 En ocasiones se puede incluso crear un adaptador de dos direcciones que pueda convertir las llamadas en ambos sentidos.
 
-![imagen02](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/adapter/img02.png)
+![imagen03](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/adapter/img03.png)
 
 ## Estructura
 
@@ -43,21 +45,81 @@ En ocasiones se puede incluso crear un adaptador de dos direcciones que pueda co
 
 Esta implementación utiliza el principio de composición de objetos: el adaptador implementa la interfaz de un objeto y envuelve el otro. Puede implementarse en todos los lenguajes de programación populares.
 
-![imagen03](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/adapter/img03.png)
+![imagen04](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/adapter/img04.png)
 
 ### Clase adaptadora
 
 Esta implementación utiliza la herencia, porque la clase adaptadora hereda interfaces de ambos objetos al mismo tiempo. Ten en cuenta que esta opción sólo puede implementarse en lenguajes de programación que soporten la herencia múltiple, como C++.
 
-![imagen04](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/adapter/img04.png)
+![imagen05](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/adapter/img05.png)
 
 ## Pseudocódigo
 
 Este ejemplo del patrón **Adapter** se basa en el clásico conflicto entre piezas cuadradas y agujeros redondos.
 
-![imagen05](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/adapter/img05.png)
+![imagen06](https://github.com/FernandoCalmet/Design-Patterns/blob/master/.github/img/adapter/img06.png)
 
 El patrón Adapter finge ser una pieza redonda con un radio igual a la mitad del diámetro del cuadrado (en otras palabras, el radio del círculo más pequeño en el que quepa la pieza cuadrada).
+
+```
+// Digamos que tienes dos clases con interfaces compatibles:
+// RoundHole (HoyoRedondo) y RoundPeg (PiezaRedonda).
+class RoundHole is
+    constructor RoundHole(radius) { ... }
+
+    method getRadius() is
+        // Devuelve el radio del agujero.
+
+    method fits(peg: RoundPeg) is
+        return this.getRadius() >= peg.getRadius()
+
+class RoundPeg is
+    constructor RoundPeg(radius) { ... }
+
+    method getRadius() is
+        // Devuelve el radio de la pieza.
+
+
+// Pero hay una clase incompatible: SquarePeg (PiezaCuadrada).
+class SquarePeg is
+    constructor SquarePeg(width) { ... }
+
+    method getWidth() is
+        // Devuelve la anchura de la pieza cuadrada.
+
+
+// Una clase adaptadora te permite encajar piezas cuadradas en
+// hoyos redondos. Extiende la clase RoundPeg para permitir a
+// los objetos adaptadores actuar como piezas redondas.
+class SquarePegAdapter extends RoundPeg is
+    // En realidad, el adaptador contiene una instancia de la
+    // clase SquarePeg.
+    private field peg: SquarePeg
+
+    constructor SquarePegAdapter(peg: SquarePeg) is
+        this.peg = peg
+
+    method getRadius() is
+        // El adaptador simula que es una pieza redonda con un
+        // radio que pueda albergar la pieza cuadrada que el
+        // adaptador envuelve.
+        return peg.getWidth() * Math.sqrt(2) / 2
+
+
+// En algún punto del código cliente.
+hole = new RoundHole(5)
+rpeg = new RoundPeg(5)
+hole.fits(rpeg) // verdadero
+
+small_sqpeg = new SquarePeg(5)
+large_sqpeg = new SquarePeg(10)
+hole.fits(small_sqpeg) // esto no compila (tipos incompatibles)
+
+small_sqpeg_adapter = new SquarePegAdapter(small_sqpeg)
+large_sqpeg_adapter = new SquarePegAdapter(large_sqpeg)
+hole.fits(small_sqpeg_adapter) // verdadero
+hole.fits(large_sqpeg_adapter) // falso
+```
 
 ## Aplicabilidad
 
@@ -90,11 +152,11 @@ Una solución mucho más elegante sería colocar la funcionalidad que falta dent
 
 ## Pros y contras
 
- ✔️ Principio de responsabilidad única. Puedes separar la interfaz o el código de conversión de datos de la lógica de negocio primaria del programa.
+- ✔️ Principio de responsabilidad única. Puedes separar la interfaz o el código de conversión de datos de la lógica de negocio primaria del programa.
 
- ✔️Principio de abierto/cerrado. Puedes introducir nuevos tipos de adaptadores al programa sin descomponer el código cliente existente, siempre y cuando trabajen con los adaptadores a través de la interfaz con el cliente.
+- ✔️Principio de abierto/cerrado. Puedes introducir nuevos tipos de adaptadores al programa sin descomponer el código cliente existente, siempre y cuando trabajen con los adaptadores a través de la interfaz con el cliente.
 
- ❌ La complejidad general del código aumenta, ya que debes introducir un grupo de nuevas interfaces y clases. En ocasiones resulta más sencillo cambiar la clase de servicio de modo que coincida con el resto de tu código.
+- ❌ La complejidad general del código aumenta, ya que debes introducir un grupo de nuevas interfaces y clases. En ocasiones resulta más sencillo cambiar la clase de servicio de modo que coincida con el resto de tu código.
 
  ## Relaciones con otros patrones
 
