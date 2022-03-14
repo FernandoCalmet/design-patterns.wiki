@@ -67,6 +67,151 @@ Con este sistema, el código cliente no depende de clases concretas de fábricas
 
 Como consecuencia, no necesitas modificar el código cliente cada vez que añades una nueva variedad de elementos UI a tu aplicación. Tan solo debes crear una nueva clase de fábrica que produzca estos elementos y modifique ligeramente el código de inicialización de la aplicación, de modo que seleccione esa clase cuando resulte apropiado.
 
+```
+// La interfaz fábrica abstracta declara un grupo de métodos que
+// devuelven distintos productos abstractos. Estos productos se
+// denominan familia y están relacionados por un tema o concepto
+// de alto nivel. Normalmente, los productos de una familia
+// pueden colaborar entre sí. Una familia de productos puede
+// tener muchas variantes, pero los productos de una variante
+// son incompatibles con los productos de otra.
+interface GUIFactory is
+    method createButton():Button
+    method createCheckbox():Checkbox
+
+
+// Las fábricas concretas producen una familia de productos que
+// pertenecen a una única variante. La fábrica garantiza que los
+// productos resultantes sean compatibles. Las firmas de los
+// métodos de las fábricas concretas devuelven un producto
+// abstracto mientras que dentro del método se instancia un
+// producto concreto.
+class WinFactory implements GUIFactory is
+    method createButton():Button is
+        return new WinButton()
+    method createCheckbox():Checkbox is
+        return new WinCheckbox()
+
+// Cada fábrica concreta tiene una variante de producto
+// correspondiente.
+class MacFactory implements GUIFactory is
+    method createButton():Button is
+        return new MacButton()
+    method createCheckbox():Checkbox is
+        return new MacCheckbox()
+
+
+// Cada producto individual de una familia de productos debe
+// tener una interfaz base. Todas las variantes del producto
+// deben implementar esta interfaz.
+interface Button is
+    method paint()
+
+// Los productos concretos son creados por las fábricas
+// concretas correspondientes.
+class WinButton implements Button is
+    method paint() is
+        // Representa un botón en estilo Windows.
+
+class MacButton implements Button is
+    method paint() is
+        // Representa un botón en estilo macOS.
+
+// Aquí está la interfaz base de otro producto. Todos los
+// productos pueden interactuar entre sí, pero sólo entre
+// productos de la misma variante concreta es posible una
+// interacción adecuada.
+interface Checkbox is
+    method paint()
+
+class WinCheckbox implements Checkbox is
+    method paint() is
+        // Representa una casilla en estilo Windows.
+
+class MacCheckbox implements Checkbox is
+    method paint() is
+        // Representa una casilla en estilo macOS.
+
+
+// El código cliente funciona con fábricas y productos
+// únicamente a través de tipos abstractos: GUIFactory, Button y
+// Checkbox. Esto te permite pasar cualquier subclase fábrica o
+// producto al código cliente sin descomponerlo.
+class Application is
+    private field factory: GUIFactory
+    private field button: Button
+    constructor Application(factory: GUIFactory) is
+        this.factory = factory
+    method createUI() is
+        this.button = factory.createButton()
+    method paint() is
+        button.paint()
+
+
+// La aplicación elige el tipo de fábrica dependiendo de la
+// configuración actual o de los ajustes del entorno y la crea
+// durante el tiempo de ejecución (normalmente en la etapa de
+// inicialización).
+class ApplicationConfigurator is
+    method main() is
+        config = readApplicationConfigFile()
+
+        if (config.OS == "Windows") then
+            factory = new WinFactory()
+        else if (config.OS == "Mac") then
+            factory = new MacFactory()
+        else
+            throw new Exception("Error! Unknown operating system.")
+
+        Application app = new Application(factory)
+```
+
+## Aplicabilidad
+
+> Utiliza el patrón Abstract Factory cuando tu código deba funcionar con varias familias de productos relacionados, pero no desees que dependa de las clases concretas de esos productos, ya que puede ser que no los conozcas de antemano o sencillamente quieras permitir una futura extensibilidad.
+
+> El patrón Abstract Factory nos ofrece una interfaz para crear objetos a partir de cada clase de la familia de productos. Mientras tu código cree objetos a través de esta interfaz, no tendrás que preocuparte por crear la variante errónea de un producto que no combine con los productos que ya ha creado tu aplicación.
+
+- Considera la implementación del patrón Abstract Factory cuando tengas una clase con un grupo de métodos de fábrica que nublen su responsabilidad principal.
+
+- En un programa bien diseñado cada clase es responsable tan solo de una cosa. Cuando una clase lidia con varios tipos de productos, puede ser que valga la pena extraer sus métodos de fábrica para ponerlos en una clase única de fábrica o una implementación completa del patrón Abstract Factory.
+
+## Cómo implementarlo
+
+1. Mapea una matriz de distintos tipos de productos frente a variantes de dichos productos.
+
+2. Declara interfaces abstractas de producto para todos los tipos de productos. Después haz que todas las clases concretas de productos implementen esas interfaces.
+
+3. Declara la interfaz de la fábrica abstracta con un grupo de métodos de creación para todos los productos abstractos.
+
+4. Implementa un grupo de clases concretas de fábrica, una por cada variante de producto.
+
+5. Crea un código de inicialización de la fábrica en algún punto de la aplicación. Deberá instanciar una de las clases concretas de la fábrica, dependiendo de la configuración de la aplicación o del entorno actual. Pasa este objeto de fábrica a todas las clases que construyen productos.
+
+6. Explora el código y encuentra todas las llamadas directas a constructores de producto. Sustitúyelas por llamadas al método de creación adecuado dentro del objeto de fábrica.
+
+## Pros y contras
+
+- ✔️ Puedes tener la certeza de que los productos que obtienes de una fábrica son compatibles entre sí.
+- ✔️ Evitas un acoplamiento fuerte entre productos concretos y el código cliente.
+- ✔️ Principio de responsabilidad única. Puedes mover el código de creación de productos a un solo lugar, haciendo que el código sea más fácil de mantener.
+- ✔️ Principio de abierto/cerrado. Puedes introducir nuevas variantes de productos sin descomponer el código cliente existente.
+- ❌ Puede ser que el código se complique más de lo que debería, ya que se introducen muchas nuevas interfaces y clases junto al patrón.
+
+## Relaciones con otros patrones
+
+- Muchos diseños empiezan utilizando el Factory Method (menos complicado y más personalizable mediante las subclases) y evolucionan hacia Abstract Factory, Prototype, o Builder (más flexibles, pero más complicados).
+
+- Builder se enfoca en construir objetos complejos, paso a paso. Abstract Factory se especializa en crear familias de objetos relacionados. Abstract Factory devuelve el producto inmediatamente, mientras que Builder te permite ejecutar algunos pasos adicionales de construcción antes de extraer el producto.
+
+- Las clases del Abstract Factory a menudo se basan en un grupo de métodos de fábrica, pero también puedes utilizar Prototype para escribir los métodos de estas clases.
+
+- Abstract Factory puede servir como alternativa a Facade cuando tan solo deseas esconder la forma en que se crean los objetos del subsistema a partir del código cliente.
+
+- Puedes utilizar Abstract Factory junto a Bridge. Este emparejamiento resulta útil cuando algunas abstracciones definidas por Bridge sólo pueden funcionar con implementaciones específicas. En este caso, Abstract Factory puede encapsular estas relaciones y esconder la complejidad al código cliente.
+
+- Los patrones Abstract Factory, Builder y Prototype pueden todos ellos implementarse como Singletons.
+
 <!--- reference style links --->
 [github-shield]: https://img.shields.io/badge/-@fernandocalmet-%23181717?style=flat-square&logo=github
 [github-url]: https://github.com/fernandocalmet
